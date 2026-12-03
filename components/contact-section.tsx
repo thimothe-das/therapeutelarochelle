@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { cn, fetcher } from "@/lib/utils"
+import { telHref, trackEvent } from "@/lib/analytics"
 import useSWR from "swr"
 import parse from "html-react-parser"
 import axios from "axios"
@@ -327,7 +328,8 @@ export function ContactSection() {
         throw new Error(`Contact Form 7: ${response.data?.status ?? "no status in the response"}`)
       }
 
-      // Success
+      // Success: counted in Umami, never with what the visitor wrote (#17).
+      trackEvent("Formulaire envoyé", { page: window.location.pathname })
       setSubmitStatus("success")
       setFormState({
         firstName: "",
@@ -471,7 +473,17 @@ export function ContactSection() {
                 <h4 className="text-2xl font-medium text-red-800 mb-3">Votre message n’a pas été envoyé</h4>
                 <p className="text-red-700 mb-6">
                   Votre demande ne m’est pas parvenue. Veuillez réessayer, ou me contacter directement par téléphone
-                  {data?.acf.contact_infos?.phone?.subtitle ? ` au ${data.acf.contact_infos.phone.subtitle}` : ""}.
+                  {data?.acf.contact_infos?.phone?.subtitle ? (
+                    <>
+                      {" au "}
+                      <a href={telHref(data.acf.contact_infos.phone.subtitle)} className="underline hover:text-red-800">
+                        {data.acf.contact_infos.phone.subtitle}
+                      </a>
+                    </>
+                  ) : (
+                    ""
+                  )}
+                  .
                 </p>
                 <Button onClick={() => setSubmitStatus("idle")} className="bg-red-600 hover:bg-red-700 text-white">
                   Réessayer
@@ -883,7 +895,16 @@ export function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-medium text-gray-900 mb-1">{data?.acf.contact_infos.phone.title}</h4>
-                    <p className="text-gray-600">{data?.acf.contact_infos.phone.subtitle}</p>
+                    <p className="text-gray-600">
+                      {data?.acf.contact_infos.phone.subtitle && (
+                        <a
+                          href={telHref(data.acf.contact_infos.phone.subtitle)}
+                          className="hover:text-teal-700 transition-colors"
+                        >
+                          {data.acf.contact_infos.phone.subtitle}
+                        </a>
+                      )}
+                    </p>
                     <p className="text-gray-500 text-sm mt-1">{data?.acf.contact_infos.phone.last_subtitle}</p>
                   </div>
                 </motion.div>
@@ -898,7 +919,16 @@ export function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-medium text-gray-900 mb-1">{data?.acf.contact_infos.email.title}</h4>
-                    <p className="text-gray-600">{data?.acf.contact_infos.email.subtitle}</p>
+                    <p className="text-gray-600">
+                      {data?.acf.contact_infos.email.subtitle && (
+                        <a
+                          href={`mailto:${data.acf.contact_infos.email.subtitle}`}
+                          className="hover:text-teal-700 transition-colors"
+                        >
+                          {data.acf.contact_infos.email.subtitle}
+                        </a>
+                      )}
+                    </p>
                     <p className="text-gray-500 text-sm mt-1">{data?.acf.contact_infos.email.last_subtitle}</p>
                   </div>
                 </motion.div>
