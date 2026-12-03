@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { Menu, X, Phone, Mail, MapPin, ExternalLink, ChevronDown, Check, Copy, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { fetcher, formatPhoneNumber } from "@/lib/utils"
+import { telHref } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 import useSWR from "swr"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
@@ -162,7 +163,7 @@ export default function Header() {
                       <h3 className="text-sm font-medium text-gray-700 mb-3">Contactez-moi</h3>
                       <div className="space-y-4">
                         <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-gray-50/80 hover:bg-gray-100/80 transition-colors group">
-                          <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="flex items-center gap-3">
+                          <a href={telHref(contactInfo.phone)} className="flex items-center gap-3">
                             <div className="bg-teal-100 p-2 rounded-full group-hover:bg-teal-200 transition-colors">
                               <Phone className="h-4 w-4 text-teal-600" />
                             </div>
@@ -331,14 +332,14 @@ export default function Header() {
 
           <div className="mt-6 pt-6 border-t border-gray-100">
             <div className="flex flex-col gap-4 text-gray-600">
-              <div className="flex items-center gap-3 px-4 py-2">
+              <a href={telHref(data.acf.phone)} className="flex items-center gap-3 px-4 py-2 hover:text-teal-700 transition-colors">
                 <Phone className="h-5 w-5 text-teal-500" />
                 <span>{data.acf.phone}</span>
-              </div>
-              <div className="flex items-center gap-3 px-4 py-2">
+              </a>
+              <a href={`mailto:${data.acf.mail}`} className="flex items-center gap-3 px-4 py-2 hover:text-teal-700 transition-colors">
                 <Mail className="h-5 w-5 text-teal-500" />
                 <span className="break-all">{data.acf.mail}</span>
-              </div>
+              </a>
               <div className="flex items-center gap-3 px-4 py-2">
                 <MapPin className="h-5 w-5 text-teal-500" />
                 <span>{data.acf.address}</span>

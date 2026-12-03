@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Phone, Mail, Theater } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPosts } from "@/lib/utils";
+import { telHref } from "@/lib/analytics";
 import parse from "html-react-parser";
 import { HomePricingSection } from "@/components/home-pricing-section";
 import { QualificationsSection } from "@/components/qualifications-sections";
@@ -111,13 +112,25 @@ export default async function Home() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="text-teal-600 h-5 w-5" />
-                  <span className="text-gray-700">
-                    {myOffice.acf.phone_number}
-                  </span>
+                  {myOffice.acf.phone_number && (
+                    <a
+                      href={telHref(myOffice.acf.phone_number)}
+                      className="text-gray-700 hover:text-teal-700 transition-colors"
+                    >
+                      {myOffice.acf.phone_number}
+                    </a>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="text-teal-600 h-5 w-5" />
-                  <span className="text-gray-700">{myOffice.acf.email}</span>
+                  {myOffice.acf.email && (
+                    <a
+                      href={`mailto:${myOffice.acf.email}`}
+                      className="text-gray-700 hover:text-teal-700 transition-colors"
+                    >
+                      {myOffice.acf.email}
+                    </a>
+                  )}
                 </div>
               </div>
               <Button

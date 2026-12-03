@@ -2,8 +2,8 @@ import type React from "react";
 import Header from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Analytics } from "@/components/analytics";
 import "@/app/globals.css";
-import Script from "next/script";
 
 export const metadata = {
   title: "Jean-Philippe DAS | Psychothérapeute à Châtelaillon-Plage",
@@ -19,11 +19,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body className="min-h-screen bg-white font-sans antialiased">
-        <Script
-          defer
-          src="https://analytics.thimothe-das.fr/script.js"
-          data-website-id="037aeef6-ef0d-4940-8288-1ab3da5f5a22"
-        />
+        <Analytics />
 
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <div className="relative flex min-h-screen flex-col">

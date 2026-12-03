@@ -1,5 +1,6 @@
 "use client";
 
+import { telHref } from "@/lib/analytics";
 import { fetcher } from "@/lib/utils";
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
@@ -30,11 +31,25 @@ export function SiteFooter() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-teal-400" />
-                <span>{data?.acf.left.phone}</span>
+                {data?.acf.left.phone && (
+                  <a
+                    href={telHref(data.acf.left.phone)}
+                    className="hover:text-teal-400 transition-colors"
+                  >
+                    {data.acf.left.phone}
+                  </a>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-teal-400" />
-                <span>{data?.acf.left.email}</span>
+                {data?.acf.left.email && (
+                  <a
+                    href={`mailto:${data.acf.left.email}`}
+                    className="hover:text-teal-400 transition-colors"
+                  >
+                    {data.acf.left.email}
+                  </a>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <MapPin className="h-5 w-5 text-teal-400" />

@@ -70,3 +70,21 @@ jobs:
       # et retire en Next 16. Les avertissements ne font pas echouer le job ;
       # une erreur, si.
       - run: pnpm lint
+
+  # Les tests unitaires (`pnpm test`, le lanceur de tests de Node), ajoutés avec
+  # la mesure des contacts (#17). Un job à part, dont le nom ne contient pas
+  # « lint » (voir plus haut). Node 22 exécute le TypeScript des tests sans
+  # outil de plus : l'effacement des types y est actif par défaut depuis 22.18.
+  unitaires:
+    name: unitaires
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
