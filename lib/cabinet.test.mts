@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { officeGallery } from "./cabinet.ts";
+import { officeGallery, officeParagraphs } from "./cabinet.ts";
 
 // Une entrée du répéteur `images` de la page `my_office`, telle que la rend
 // l'API REST au format ACF standard (champs réduits à ceux que lit le site).
@@ -73,5 +73,35 @@ describe("officeGallery", () => {
       photos.map((p) => p.url),
       ["https://exemple.fr/a.jpg", "https://exemple.fr/b.jpg"],
     );
+  });
+});
+
+describe("officeParagraphs", () => {
+  // Le « Sous titre » de `my_office`, tel que l'API le rend aujourd'hui : un
+  // champ « zone de texte » dont les retours à la ligne arrivent en `\r\n`.
+  const sousTitre =
+    "Je consulte principalement en visio par Zoom.\r\n" +
+    "Mon cabinet se situe à Châtelaillon-Plage.\r\n" +
+    "En cas de consultation en présentiel, merci de sonner. \r\n" +
+    "Je viendrai vous accueillir.";
+
+  it("rend un paragraphe par ligne saisie dans le back-office, dans l'ordre", () => {
+    assert.deepEqual(officeParagraphs(sousTitre), [
+      "Je consulte principalement en visio par Zoom.",
+      "Mon cabinet se situe à Châtelaillon-Plage.",
+      "En cas de consultation en présentiel, merci de sonner.",
+      "Je viendrai vous accueillir.",
+    ]);
+  });
+
+  it("ne rend aucun paragraphe vide pour une ligne laissée blanche", () => {
+    assert.deepEqual(officeParagraphs("Première.\n\n  \nSeconde.\n"), ["Première.", "Seconde."]);
+  });
+
+  it("ne rend rien quand le champ est vide ou absent", () => {
+    assert.deepEqual(officeParagraphs(""), []);
+    assert.deepEqual(officeParagraphs(undefined), []);
+    assert.deepEqual(officeParagraphs(null), []);
+    assert.deepEqual(officeParagraphs(false), []);
   });
 });

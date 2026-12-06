@@ -58,3 +58,19 @@ function ratio(photo: OfficePhoto): number {
   if (!photo.width || !photo.height) return 0;
   return photo.width / photo.height;
 }
+
+/**
+ * Le texte « Informations pratiques » de la page, à partir du « Sous titre » de
+ * `my_office` : celui que l'accueil montre dans sa section « Mon cabinet » (#27).
+ *
+ * C'est une zone de texte du back-office : le thérapeute y passe à la ligne
+ * pour séparer ses idées (visio, adresse, accueil sans salle d'attente). Une
+ * ligne donne un paragraphe ; une ligne blanche n'en donne aucun.
+ */
+export function officeParagraphs(sousTitre: unknown): string[] {
+  if (typeof sousTitre !== "string") return [];
+  return sousTitre
+    .split(/\r?\n/)
+    .map((ligne) => ligne.trim())
+    .filter((ligne) => ligne !== "");
+}
