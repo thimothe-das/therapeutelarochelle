@@ -321,6 +321,10 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
+              // Le menu couvre l'écran : il se ferme au toucher, sinon il reste
+              // par-dessus la section demandée, car une ancre de la même page
+              // ne change pas `pathname` (#24).
+              onClick={() => setIsMenuOpen(false)}
               className={cn(
                 "flex items-center py-3 px-4 rounded-lg text-lg transition-all duration-200",
                 pathname === link.href ? "bg-teal-50 text-teal-700 font-medium" : "text-gray-700 hover:bg-gray-50",
