@@ -9,6 +9,7 @@ import { HomePricingSection } from "@/components/home-pricing-section";
 import { QualificationsSection } from "@/components/qualifications-sections";
 import { ContactSection } from "@/components/contact-section";
 import { TherapiesSection } from "@/components/therapies-section";
+import { KeepHashInView } from "@/components/keep-hash-in-view";
 export default async function Home() {
   const headerbanner = await getPosts("headerbanner");
   const about = await getPosts("about");
@@ -16,6 +17,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <KeepHashInView />
       <section className="relative h-[100vh] w-full" id="home">
         <Image
           src={headerbanner.acf.background_img.url}
