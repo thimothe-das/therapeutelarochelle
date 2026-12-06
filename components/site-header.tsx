@@ -347,8 +347,13 @@ export default function Header() {
               </div>
             </div>
 
-            <Button className="w-full mt-6 bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm">
-              {data.acf.rdv_cta}
+            {/* Le formulaire est sur l'accueil : « /#contact » y mène depuis
+                n'importe quelle page. Le menu se ferme au toucher, car une
+                ancre de la même page ne change pas `pathname` (#20). */}
+            <Button asChild className="w-full mt-6 bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm">
+              <Link href="/#contact" onClick={() => setIsMenuOpen(false)}>
+                {data.acf.rdv_cta}
+              </Link>
             </Button>
           </div>
         </nav>
