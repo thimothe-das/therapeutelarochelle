@@ -4,18 +4,22 @@ import { MapPin, Phone, Mail, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPosts } from "@/lib/utils"
 import { telHref } from "@/lib/analytics"
-import { officeGallery } from "@/lib/cabinet"
+import { officeGallery, officeParagraphs } from "@/lib/cabinet"
+import parse from "html-react-parser"
 
 export default async function OfficePage() {
-  // Titre, coordonnées et photos viennent du back-office, du même bloc que la
-  // section « Mon cabinet » de l'accueil : un changement dans WordPress se
-  // voit partout à la fois (#19, #22, #25).
+  // Titre, texte, coordonnées et photos viennent du back-office, du même bloc
+  // que la section « Mon cabinet » de l'accueil : un changement dans WordPress
+  // se voit partout à la fois (#19, #22, #25, #27).
   const myOffice = await getPosts("my_office")
   const [photoPrincipale, ...autresPhotos] = officeGallery(myOffice.acf.images)
+  const informations = officeParagraphs(myOffice.acf.sous_titre)
   return (
     <div className="flex flex-col min-h-screen">
       {/* Le back-office n'a pas de texte pour cette bannière : elle ne porte
-          que le titre du bloc, sans texte provisoire (#25). */}
+          que le titre du bloc, sans texte provisoire (#25). Le sous-titre du
+          bloc est le texte « Informations pratiques », juste dessous : le
+          répéter ici ferait dire deux fois la même chose à la page (#27). */}
       <section className="bg-gradient-to-r from-teal-900 to-teal-700 text-white py-20 px-4">
         <div className="max-w-5xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-bold">{myOffice.acf.titre}</h1>
@@ -27,16 +31,16 @@ export default async function OfficePage() {
           <div className="flex flex-col lg:flex-row gap-12">
             <div className="lg:w-1/2">
               <h2 className="text-3xl font-bold mb-6 text-gray-800">Informations pratiques</h2>
-              <div className="prose prose-lg max-w-none mb-8">
-                <p>
-                  J&apos;exerce désormais uniquement à Châtelaillon-Plage au 14 rue du Château d&apos;Alon (mon cabinet de La
-                  Rochelle est désormais fermé).
-                </p>
-                <p>
-                  N&apos;ayant pas de salle d&apos;attente, merci de venir à l&apos;heure précise de votre rendez-vous et de sonner
-                  (sonnette sur rue). Je viendrai vous accueillir.
-                </p>
-              </div>
+              {/* Le texte du thérapeute, le même que sur l'accueil : rien n'est
+                  écrit ici, pour qu'il suive ses changements (#27). Lu comme
+                  sur l'accueil, qui accepte du HTML dans ce champ. */}
+              {informations.length > 0 && (
+                <div className="prose prose-lg max-w-none mb-8">
+                  {informations.map((paragraphe, index) => (
+                    <p key={index}>{parse(paragraphe)}</p>
+                  ))}
+                </div>
+              )}
 
               <div className="bg-gray-50 p-6 rounded-xl shadow-sm mb-8">
                 <h3 className="text-xl font-semibold mb-4 text-gray-800">Coordonnées</h3>

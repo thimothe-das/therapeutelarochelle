@@ -40,14 +40,16 @@ export default function Header() {
     setIsMenuOpen(false)
   }, [pathname])
 
+  // Les sections ne sont que sur l'accueil : « /#… » y mène depuis n'importe
+  // quelle page, et fait sur l'accueil ce que faisait « #… » (#29).
   const navLinks = [
     { href: "/", label: "Accueil" },
-    { href: "#about", label: "À propos" },
-    { href: "#cabinet", label: "Mon cabinet" },
-    { href: "#therapies", label: "Les thérapies" },
-    { href: "#qualifications", label: "Mes qualifications" },
-    { href: "#prestation", label: "Prestation" },
-    { href: "#contact", label: "Contact" },
+    { href: "/#about", label: "À propos" },
+    { href: "/#cabinet", label: "Mon cabinet" },
+    { href: "/#therapies", label: "Les thérapies" },
+    { href: "/#qualifications", label: "Mes qualifications" },
+    { href: "/#prestation", label: "Prestation" },
+    { href: "/#contact", label: "Contact" },
   ]
 
 
@@ -294,7 +296,8 @@ export default function Header() {
             size="sm"
             className="bg-teal-600 hover:bg-teal-700 rounded-full shadow-sm hover:shadow transition-all duration-300"
           >
-            <Link href="#contact">{data.acf.rdv_cta}</Link>
+            {/* Le formulaire est sur l'accueil (#29, comme le menu mobile, #20). */}
+            <Link href="/#contact">{data.acf.rdv_cta}</Link>
           </Button>
         </div>
 

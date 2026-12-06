@@ -3,6 +3,7 @@
 import { telHref } from "@/lib/analytics";
 import { fetcher } from "@/lib/utils";
 import { pageUrl } from "@/lib/wordpress";
+import { homeSection } from "@/lib/liens";
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
@@ -66,8 +67,10 @@ export function SiteFooter() {
             <ul className="space-y-2">
               {data?.acf.middle.lines.map((line: AcfFooterLine, index: number) => (
                 <li key={index}>
+                  {/* Le back-office donne des ancres seules (`#about`) :
+                      elles visent l'accueil depuis toute page (#29). */}
                   <Link
-                    href={line.link}
+                    href={homeSection(line.link)}
                     className="hover:text-teal-400 transition-colors"
                   >
                     {line.text}
@@ -84,8 +87,10 @@ export function SiteFooter() {
             <ul className="space-y-2">
               {data?.acf.right.lines.map((line: AcfFooterLine, index: number) => (
                 <li key={index}>
+                  {/* Le back-office donne des ancres seules (`#about`) :
+                      elles visent l'accueil depuis toute page (#29). */}
                   <Link
-                    href={line.link}
+                    href={homeSection(line.link)}
                     className="hover:text-teal-400 transition-colors"
                   >
                     {line.text}
