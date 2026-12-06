@@ -46,7 +46,9 @@ export function TherapiesSection() {
   };
   if (!data) return null;
   return (
-    <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
+    // `id` : la cible du lien « Les thérapies » du menu, qui ne menait nulle
+    // part sans elle (#24).
+    <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white" id="therapies">
       <div className="max-w-6xl mx-auto">
         <motion.div
           className="text-center mb-16"

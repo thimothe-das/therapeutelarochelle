@@ -4,20 +4,21 @@ import { MapPin, Phone, Mail, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPosts } from "@/lib/utils"
 import { telHref } from "@/lib/analytics"
-import parse from "html-react-parser"
+import { officeGallery } from "@/lib/cabinet"
 
 export default async function OfficePage() {
-  const page = await getPosts("about")
-  // Les coordonnées viennent du back-office, du même bloc que la section
-  // « Mon cabinet » de l'accueil : un changement dans WordPress se voit
-  // partout à la fois (#19).
+  // Titre, coordonnées et photos viennent du back-office, du même bloc que la
+  // section « Mon cabinet » de l'accueil : un changement dans WordPress se
+  // voit partout à la fois (#19, #22, #25).
   const myOffice = await getPosts("my_office")
+  const [photoPrincipale, ...autresPhotos] = officeGallery(myOffice.acf.images)
   return (
     <div className="flex flex-col min-h-screen">
+      {/* Le back-office n'a pas de texte pour cette bannière : elle ne porte
+          que le titre du bloc, sans texte provisoire (#25). */}
       <section className="bg-gradient-to-r from-teal-900 to-teal-700 text-white py-20 px-4">
         <div className="max-w-5xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">{page.acf.title}</h1>
-          <p className="text-xl max-w-3xl">blablabla</p>
+          <h1 className="text-4xl md:text-5xl font-bold">{myOffice.acf.titre}</h1>
         </div>
       </section>
 
@@ -77,7 +78,8 @@ export default async function OfficePage() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button asChild className="bg-teal-600 hover:bg-teal-700 text-white">
-                  <Link href="#contact">Prendre rendez-vous</Link>
+                  {/* Le formulaire n'est que sur l'accueil (#25). */}
+                  <Link href="/#contact">Prendre rendez-vous</Link>
                 </Button>
                 <Button asChild variant="outline">
                   <a
@@ -91,40 +93,42 @@ export default async function OfficePage() {
               </div>
             </div>
 
-            <div className="lg:w-1/2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2 aspect-video relative rounded-lg overflow-hidden shadow-md">
-                  <Image
-                    src="/images/cabinet-3.jpg"
-                    alt="Vue intérieure du cabinet"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                  />
-                  <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-3 text-sm">
-                    Le cabinet, à Châtelaillon-Plage
+            {photoPrincipale && (
+              <div className="lg:w-1/2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2 aspect-video relative rounded-lg overflow-hidden shadow-md">
+                    <Image
+                      src={photoPrincipale.url}
+                      alt={photoPrincipale.alt}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+                    />
+                    {photoPrincipale.caption && (
+                      <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-3 text-sm">
+                        {photoPrincipale.caption}
+                      </div>
+                    )}
                   </div>
-                </div>
-                <div className="aspect-square relative rounded-lg overflow-hidden shadow-md">
-                  <Image
-                    src="/images/cabinet-1.jpg"
-                    alt="Détail du cabinet"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 25vw, 300px"
-                  />
-                </div>
-                <div className="aspect-square relative rounded-lg overflow-hidden shadow-md">
-                  <Image
-                    src="/images/cabinet-2.jpg"
-                    alt="Entrée du cabinet"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 25vw, 300px"
-                  />
+                  {autresPhotos.map((photo, index) => (
+                    <div key={`${index}-${photo.url}`} className="aspect-square relative rounded-lg overflow-hidden shadow-md">
+                      <Image
+                        src={photo.url}
+                        alt={photo.alt}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 25vw, 300px"
+                      />
+                      {photo.caption && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-3 text-sm">
+                          {photo.caption}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
