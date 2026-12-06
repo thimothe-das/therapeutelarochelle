@@ -2,6 +2,7 @@
 
 import { telHref } from "@/lib/analytics";
 import { fetcher } from "@/lib/utils";
+import { pageUrl } from "@/lib/wordpress";
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
@@ -14,7 +15,7 @@ interface AcfFooterLine {
 
 export function SiteFooter() {
   const { data, error } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/pages?slug=footer`,
+    pageUrl("footer"),
     fetcher
   );
   if (!data) return null;

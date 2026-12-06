@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import useSWR from "swr";
 import { fetcher } from "@/lib/utils";
+import { pageUrl } from "@/lib/wordpress";
 import parse from "html-react-parser";
 interface TherapyApproach {
   id: string;
@@ -30,7 +31,7 @@ interface TherapyApproach {
 
 export function TherapiesSection() {
   const { data, error } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/pages?slug=proposed_therapies`,
+    pageUrl("proposed_therapies"),
     fetcher
   );
   const [selectedTherapy, setSelectedTherapy] =

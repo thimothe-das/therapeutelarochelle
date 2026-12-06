@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { cn, fetcher } from "@/lib/utils"
+import { pageUrl } from "@/lib/wordpress"
 import { telHref, trackEvent } from "@/lib/analytics"
 import useSWR from "swr"
 import parse from "html-react-parser"
@@ -70,7 +71,7 @@ interface AcfDay {
 }
 
 export function ContactSection() {
-  const {data, error} = useSWR(`${process.env.NEXT_PUBLIC_API_URL}/pages?slug=contact`, fetcher)
+  const {data, error} = useSWR(pageUrl("contact"), fetcher)
 
   const timeSlots: TimeSlot[] = data?.acf.availabilities_hours.map((hour: AcfHour) => ({
     id: hour.hour,

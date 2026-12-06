@@ -1,12 +1,13 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { pageUrl } from "./wordpress"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
 export async function getPosts(slug: string) {
-  const data = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/pages?slug=${slug}`)
+  const data = await fetch(pageUrl(slug))
   const post = await data.json()
   return post[0]
 }
