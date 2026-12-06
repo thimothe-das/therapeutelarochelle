@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { Menu, X, Phone, Mail, MapPin, ExternalLink, ChevronDown, Check, Copy, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { fetcher, formatPhoneNumber } from "@/lib/utils"
+import { pageUrl } from "@/lib/wordpress"
 import { telHref } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 import useSWR from "swr"
@@ -18,7 +19,7 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
-  const {data, error} = useSWR(`${process.env.NEXT_PUBLIC_API_URL}/pages?slug=headerbanner`, fetcher)
+  const {data, error} = useSWR(pageUrl("headerbanner"), fetcher)
   const [showContactDropdown, setShowContactDropdown] = useState(false)
   const [copiedState, setCopiedState] = useState<{ [key: string]: boolean }>({
     phone: false,

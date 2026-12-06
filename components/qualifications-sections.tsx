@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn, fetcher } from "@/lib/utils"
+import { pageUrl } from "@/lib/wordpress"
 import useSWR from "swr"
 
 interface Certification {
@@ -53,7 +54,7 @@ export function QualificationsSection() {
   }, [activeCategory])
 
 
-  const {data, error} = useSWR(`${process.env.NEXT_PUBLIC_API_URL}/pages?slug=mybackground`, fetcher)
+  const {data, error} = useSWR(pageUrl("mybackground"), fetcher)
 
   const certifications: Certification[] = data?.acf.formations.map((formation: AcfFormation, index: number) => ({
     id: index,

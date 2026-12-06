@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn, fetcher } from "@/lib/utils";
+import { pageUrl } from "@/lib/wordpress";
 import useSWR from "swr";
 
 // A card of the WordPress "pricing" page (ACF fields), as the REST API returns it.
@@ -24,7 +25,7 @@ interface AcfPricingLine {
 
 export function HomePricingSection() {
   const { data, error } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/pages?slug=pricing`,
+    pageUrl("pricing"),
     fetcher
   );
 
