@@ -3,10 +3,15 @@ import Link from "next/link"
 import { MapPin, Phone, Mail, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPosts } from "@/lib/utils"
+import { telHref } from "@/lib/analytics"
 import parse from "html-react-parser"
 
 export default async function OfficePage() {
   const page = await getPosts("about")
+  // Les coordonnées viennent du back-office, du même bloc que la section
+  // « Mon cabinet » de l'accueil : un changement dans WordPress se voit
+  // partout à la fois (#19).
+  const myOffice = await getPosts("my_office")
   return (
     <div className="flex flex-col min-h-screen">
       <section className="bg-gradient-to-r from-teal-900 to-teal-700 text-white py-20 px-4">
@@ -35,18 +40,34 @@ export default async function OfficePage() {
               <div className="bg-gray-50 p-6 rounded-xl shadow-sm mb-8">
                 <h3 className="text-xl font-semibold mb-4 text-gray-800">Coordonnées</h3>
                 <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <MapPin className="text-teal-600 h-5 w-5 flex-shrink-0" />
-                    <span className="text-gray-700">14 rue du Château d&apos;Alon, Châtelaillon-Plage</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Phone className="text-teal-600 h-5 w-5 flex-shrink-0" />
-                    <span className="text-gray-700">06 86 38 45 23</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Mail className="text-teal-600 h-5 w-5 flex-shrink-0" />
-                    <span className="text-gray-700">contact@therapeutelarochelle.fr</span>
-                  </div>
+                  {myOffice.acf.address && (
+                    <div className="flex items-center gap-3">
+                      <MapPin className="text-teal-600 h-5 w-5 flex-shrink-0" />
+                      <span className="text-gray-700">{myOffice.acf.address}</span>
+                    </div>
+                  )}
+                  {myOffice.acf.phone_number && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="text-teal-600 h-5 w-5 flex-shrink-0" />
+                      <a
+                        href={telHref(myOffice.acf.phone_number)}
+                        className="text-gray-700 hover:text-teal-700 transition-colors"
+                      >
+                        {myOffice.acf.phone_number}
+                      </a>
+                    </div>
+                  )}
+                  {myOffice.acf.email && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="text-teal-600 h-5 w-5 flex-shrink-0" />
+                      <a
+                        href={`mailto:${myOffice.acf.email}`}
+                        className="text-gray-700 hover:text-teal-700 transition-colors break-all"
+                      >
+                        {myOffice.acf.email}
+                      </a>
+                    </div>
+                  )}
                   <div className="flex items-center gap-3">
                     <Calendar className="text-teal-600 h-5 w-5 flex-shrink-0" />
                     <span className="text-gray-700">Consultations sur rendez-vous uniquement</span>
