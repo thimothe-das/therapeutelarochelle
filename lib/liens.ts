@@ -14,3 +14,13 @@ export function homeSection(lien: string): string {
   const net = lien.trim();
   return net.startsWith("#") ? `/${net}` : net;
 }
+
+/**
+ * Le lien d'un bouton « Prendre rendez-vous » du back-office (cartes des
+ * tarifs). Un lien laissé vide menait à `/`, le haut de l'accueil, au lieu du
+ * formulaire : c'est le cas de la carte « Supervision » depuis octobre 2025
+ * (P496). Sans lien, le bouton mène donc au formulaire.
+ */
+export function lienRendezVous(lien: string | null | undefined): string {
+  return homeSection(lien?.trim() || "#contact");
+}

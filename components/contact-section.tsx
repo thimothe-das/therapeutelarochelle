@@ -23,6 +23,15 @@ import { Label } from "@/components/ui/label"
 import { cn, fetcher } from "@/lib/utils"
 import { pageUrl } from "@/lib/wordpress"
 import { telHref, trackEvent } from "@/lib/analytics"
+import {
+  CF7_FEEDBACK_URL,
+  CF7_SCHEMA_URL,
+  depassements,
+  erreursDuServeur,
+  limitesDeLongueur,
+  longueurSaisie,
+  type ChampDuSite,
+} from "@/lib/formulaire"
 import useSWR from "swr"
 import parse from "html-react-parser"
 import axios from "axios"
@@ -51,13 +60,20 @@ interface FormState {
   availability: DayAvailability[]
 }
 
-interface FormErrors {
-  firstName?: string
-  lastName?: string
-  email?: string
-  message?: string
-  availability?: string
+type FormErrors = Partial<Record<ChampDuSite, string>>
+
+// L'ordre des champs à l'écran : la première erreur est celle qu'on montre.
+const ORDRE_DES_CHAMPS: ChampDuSite[] = ["firstName", "lastName", "email", "phone", "message", "availability"]
+
+// Amène le visiteur au premier champ en erreur : sur mobile, le message est
+// loin au-dessus du bouton d'envoi, et l'erreur passerait inaperçue.
+function montrerPremiereErreur(errors: FormErrors) {
+  const champ = ORDRE_DES_CHAMPS.find((c) => errors[c])
+  if (champ) document.getElementById(champ)?.focus()
 }
+
+// Le schéma de Contact Form 7 est un objet, pas une liste de pages : pas de `fetcher`.
+const fetchSchema = (url: string) => fetch(url).then((res) => (res.ok ? res.json() : null))
 
 // Rows of the WordPress "contact" page (ACF fields), as the REST API returns them.
 interface AcfHour {
@@ -72,6 +88,10 @@ interface AcfDay {
 
 export function ContactSection() {
   const {data, error} = useSWR(pageUrl("contact"), fetcher)
+  // Les longueurs que Contact Form 7 accepte : un champ trop long fait refuser
+  // toute la demande, on les montre donc avant l'envoi (P496).
+  const { data: schema } = useSWR(CF7_SCHEMA_URL, fetchSchema)
+  const limites = limitesDeLongueur(schema)
 
   const timeSlots: TimeSlot[] = data?.acf.availabilities_hours.map((hour: AcfHour) => ({
     id: hour.hour,
@@ -265,14 +285,25 @@ export function ContactSection() {
       errors.message = "Veuillez écrire un message"
     }
 
-    // Check if at least one day and time slot is selected
-    const hasAvailability = formState.availability.some((day) => day.selected && day.selectedTimeSlots.length > 0)
-
-    // if (!hasAvailability) {
-    //   errors.availability = "Veuillez sélectionner au moins un jour et un créneau horaire"
-    // }
+    // Un champ plus long que ce qu'accepte Contact Form 7 ferait refuser la
+    // demande entière : on le dit ici, sans rien couper de la saisie.
+    const tropLongs = depassements(
+      {
+        firstName: formState.firstName,
+        lastName: formState.lastName,
+        email: formState.email,
+        phone: formState.phone,
+        message: formState.message,
+        availability: formatAvailabilityForEmail(formState.availability),
+      },
+      limites,
+    )
+    for (const champ of ORDRE_DES_CHAMPS) {
+      if (!errors[champ] && tropLongs[champ]) errors[champ] = tropLongs[champ]
+    }
 
     setFormErrors(errors)
+    montrerPremiereErreur(errors)
     return Object.keys(errors).length === 0
   }
 
@@ -317,10 +348,19 @@ export function ContactSection() {
       bodyFormData.append("_wpcf7_unit_tag", "wpcf7-f128-o1");
       const response = await axios({
         method: "post",
-        url: "https://administration.therapeutelarochelle.fr/wp-json/contact-form-7/v1/contact-forms/128/feedback",
+        url: CF7_FEEDBACK_URL,
         data: bodyFormData,
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      // A field Contact Form 7 refused: say which one, under it, and keep what
+      // the visitor wrote, rather than a bare "not sent" they can only retry (P496).
+      const refus = erreursDuServeur(response.data)
+      if (refus) {
+        setFormErrors(refus)
+        montrerPremiereErreur(refus)
+        return
+      }
 
       // Contact Form 7 answers HTTP 200 even when no mail left (mail_failed,
       // validation_failed, spam, aborted…): only `status: "mail_sent"` proves
@@ -639,9 +679,21 @@ export function ContactSection() {
                     type="tel"
                     value={formState.phone}
                     onChange={handleChange}
-                    className="border-gray-200 focus:border-teal-500 focus:ring-teal-500 pl-3 transition-all duration-300 h-12"
+                    className={cn(
+                      "border-gray-200 focus:border-teal-500 focus:ring-teal-500 pl-3 transition-all duration-300 h-12",
+                      formErrors.phone && "border-red-300 focus:border-red-500 focus:ring-red-500",
+                    )}
                     placeholder="06 XX XX XX XX"
                   />
+                  {formErrors.phone && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-red-500 text-sm mt-1"
+                    >
+                      {formErrors.phone}
+                    </motion.p>
+                  )}
                 </motion.div>
 
                 <motion.div
@@ -663,7 +715,19 @@ export function ContactSection() {
                       formErrors.message && "border-red-300 focus:border-red-500 focus:ring-red-500",
                     )}
                     placeholder="Décrivez votre demande, vos disponibilités ou vos questions..."
+                    aria-describedby={limites.message ? "message-compteur" : undefined}
                   />
+                  {limites.message && (
+                    <p
+                      id="message-compteur"
+                      className={cn(
+                        "text-xs text-right",
+                        longueurSaisie(formState.message) > limites.message ? "text-red-500 font-medium" : "text-gray-500",
+                      )}
+                    >
+                      {longueurSaisie(formState.message)} / {limites.message} caractères
+                    </p>
+                  )}
                   {formErrors.message && (
                     <motion.p
                       initial={{ opacity: 0, y: -10 }}

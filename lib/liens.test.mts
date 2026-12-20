@@ -2,7 +2,21 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { homeSection } from "./liens.ts";
+import { homeSection, lienRendezVous } from "./liens.ts";
+
+describe("lienRendezVous", () => {
+  it("garde le lien saisi dans le back-office, ancre comprise", () => {
+    assert.equal(lienRendezVous("#contact"), "/#contact");
+    assert.equal(lienRendezVous("https://www.doctolib.fr/x"), "https://www.doctolib.fr/x");
+  });
+
+  it("mène au formulaire quand le back-office ne donne aucun lien (carte « Supervision »)", () => {
+    assert.equal(lienRendezVous(""), "/#contact");
+    assert.equal(lienRendezVous("  "), "/#contact");
+    assert.equal(lienRendezVous(undefined), "/#contact");
+    assert.equal(lienRendezVous(null), "/#contact");
+  });
+});
 
 describe("homeSection", () => {
   it("fait viser l'accueil à une ancre seule, pour qu'elle marche depuis toute page", () => {
